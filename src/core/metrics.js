@@ -83,6 +83,9 @@ export function computeMetrics(records, reportingDate, options = {}) {
   const periodOrderValue = inPeriod.reduce((a, s) => a + s.amount, 0);
   const periodOrderCount = new Set(inPeriod.map(s => s.id)).size;
 
+  const serviceInPeriod = inPeriod.filter(s => s.offering_type === 'service');
+  const serviceOrderValue = serviceInPeriod.reduce((a, s) => a + s.amount, 0);
+
   // Comparison: month-to-date compares with the same day numbers of the prior month;
   // any other range compares with the immediately preceding window of equal length.
   let comparison;
@@ -125,6 +128,8 @@ export function computeMetrics(records, reportingDate, options = {}) {
     period_order_value: periodOrderValue,
     period_order_count: periodOrderCount,
     average_order_value: periodOrderCount ? Math.round(periodOrderValue / periodOrderCount) : null,
+    service_order_value: serviceOrderValue,
+    service_order_count: serviceInPeriod.length,
     period_cash_collected: cashInPeriod.cents,
     period_receipt_count: cashInPeriod.count,
     all_time_order_value: eligible.reduce((a, s) => a + s.amount, 0),
